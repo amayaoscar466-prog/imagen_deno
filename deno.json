@@ -1,0 +1,6 @@
+{
+  "tasks": {
+    "dev": "deno run --allow-net --allow-read --allow-write --watch app.ts",
+    "start": "deno run --allow-net --allow-read --allow-write app.ts"
+  }
+}

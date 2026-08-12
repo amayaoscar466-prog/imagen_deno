@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Deno + Oak Image Server</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 700px; margin: 40px auto; padding: 0 16px; }
+    #gallery { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
+    #gallery img { width: 140px; height: 140px; object-fit: cover; border-radius: 8px; border: 1px solid #ddd; }
+    button { cursor: pointer; }
+  </style>
+</head>
+<body>
+  <h1>Subir y ver imágenes (Deno + Oak)</h1>
+
+  <form id="uploadForm">
+    <input type="file" id="fileInput" accept="image/*" required />
+    <button type="submit">Subir imagen</button>
+  </form>
+  <p id="status"></p>
+
+  <h2>Galería</h2>
+  <div id="gallery"></div>
+
+  <script>
+    const form = document.getElementById("uploadForm");
+    const status = document.getElementById("status");
+    const gallery = document.getElementById("gallery");
+
+    async function loadGallery() {
+      const res = await fetch("/api/images");
+      const files = await res.json();
+      gallery.innerHTML = files
+        .map((f) => `<img src="/images/${f}" alt="${f}" />`)
+        .join("");
+    }
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const file = document.getElementById("fileInput").files[0];
+      if (!file) return;
+
+      const formData = new FormData();
+      formData.append("image", file);
+
+      status.textContent = "Subiendo...";
+      const res = await fetch("/upload", { method: "POST", body: formData });
+      const data = await res.json();
+
+      if (res.ok) {
+        status.textContent = `Subida: ${data.filename}`;
+        form.reset();
+        loadGallery();
+      } else {
+        status.textContent = `Error: ${data.error}`;
+      }
+    });
+
+    loadGallery();
+  </script>
+</body>
+</html>
